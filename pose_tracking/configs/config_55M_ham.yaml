@@ -1,0 +1,41 @@
+device: cuda
+
+# dataset
+data_dir: /data/shzou/SynEventHPD
+smpl_dir: datasets/SMPL_MALE.pkl
+num_worker: 4
+pin_memory: False
+channel: 3  # input channel of backbone
+img_size: 256
+num_frames: 8
+max_gap: 4
+modality: events # img, events, all
+use_mmhpsd: True
+use_augmentation: True # for training
+use_geodesic_loss: True
+
+# model
+backbone: metaspikformer_8_512
+pretrained: ../spiking_classification/logs/55M_kd_T4_ham.pth # path to pretrained model
+detach_reset: False
+return_interm: False
+pose_dim: 144
+att_mode: 3D_ham # 2D, 3D_dot, 3D_ham
+
+# loss
+trans_loss: 50
+theta_loss: 20
+beta_loss: 1
+joints3d_loss: 5
+joints2d_loss: 10
+
+# train parameters
+batch_size: 7
+epochs: 20
+base_lr: 6.0e-4  # eff_batch_size = 32, 0.0006
+lr: null # will consider batchsize to set lr
+lr_mult: 2 # for other modules except backbone
+lr_scheduler: [ConstantLR, CosineAnnealingLR]
+decay_max_epochs: 25
+warmup_factor: 0.03
+warmup_epochs: 1
